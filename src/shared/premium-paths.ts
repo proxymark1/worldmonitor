@@ -4,8 +4,14 @@
  * Single source of truth consumed by both the server gateway (auth enforcement)
  * and the web client runtime (token injection).
  */
+// Personal self-hosted fork (single user, not internet-exposed) — stock
+// analysis and the regional/daily brief are unlocked below by removing them
+// from this set entirely, since "Pro" doesn't mean anything on a private
+// single-user instance. The same fix (delete the line) applies to anything
+// else in this list that shows a sign-in wall — the LLM-cost-control note
+// on classify-event doesn't apply here either (no anonymous public callers
+// on this install), but left gated since it wasn't specifically asked for.
 export const PREMIUM_RPC_PATHS = new Set<string>([
-  '/api/market/v1/analyze-stock',
   '/api/market/v1/get-stock-analysis-history',
   '/api/market/v1/backtest-stock',
   '/api/market/v1/list-stored-stock-backtests',
@@ -17,7 +23,6 @@ export const PREMIUM_RPC_PATHS = new Set<string>([
   '/api/intelligence/v1/list-market-implications',
   '/api/intelligence/v1/get-regional-snapshot',
   '/api/intelligence/v1/get-regime-history',
-  '/api/intelligence/v1/get-regional-brief',
   '/api/resilience/v1/get-resilience-score',
   '/api/resilience/v1/get-resilience-ranking',
   '/api/supply-chain/v1/get-country-chokepoint-index',
