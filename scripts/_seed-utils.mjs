@@ -345,6 +345,26 @@ export async function releaseLock(domain, runId) {
   const script = `if redis.call("get",KEYS[1]) == ARGV[1] then return redis.call("del",KEYS[1]) else return 0 end`;
   try {
     await redisCommand(url, token, ['EVAL', script, 1, lockKey, runId]);
+    return;
+  } catch (err) {
+    // Some self-hosted Redis-REST proxies (e.g. the one in SELF_HOSTING.md's
+    // docker-compose stack) reject EVAL/EVALSHA/SCRIPT outright — not a
+    // transient failure, every release attempt hits this. Fall back to a
+    // non-atomic GET-then-DEL using only allowlisted commands. This has a
+    // narrow race window (another runner could acquire the lock between the
+    // GET and DEL) that the Lua version doesn't, but the failure mode is
+    // just an occasional spurious SKIPPED on the next run, not corrupted
+    // data — an acceptable tradeoff against every lock silently sitting for
+    // its full TTL (up to several minutes) on affected backends.
+    if (!/EVAL|not allowed|unsupported|unknown command/i.test(String(err?.message || ''))) {
+      return; // genuine transient error — best-effort release, let TTL clean up
+    }
+  }
+  try {
+    const current = await redisCommand(url, token, ['GET', lockKey]);
+    if (current?.result === runId) {
+      await redisCommand(url, token, ['DEL', lockKey]);
+    }
   } catch {
     // Best-effort release; lock will expire via TTL
   }

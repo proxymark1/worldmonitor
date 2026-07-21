@@ -10,6 +10,10 @@ public/crawlable-corpus.json
 *.log
 .env
 .env.local
+# SELF_HOSTING.md tells users to put API keys here and says it's gitignored —
+# it wasn't. Holds real secrets (WORLDMONITOR_VALID_KEYS, data-provider
+# keys); must never be committed.
+docker-compose.override.yml
 .playwright-mcp/
 *-network.txt
 .vercel
